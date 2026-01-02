@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>欢迎使用CUMT班车预约系统</title>
+    <link rel="icon" href="/static/img/CUMT.png" type="image/png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            height: 100vh;
+            background: url('/static/img/background.png') center/cover no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* 语言切换 */
+        .lang-switch {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            background: rgba(255,255,255,0.15);
+            border-radius: 30px;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .lang-switch a {
+            padding: 8px 18px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .lang-switch a.active {
+            background: rgba(255,255,255,0.3);
+            font-weight: bold;
+        }
+
+        /* 登录卡片 */
+        .login-container {
+            width: 380px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+        }
+        .logo { width: 200px; height: auto; margin-bottom: 25px; }
+        h2 { font-size: 20px; color: white; margin-bottom: 30px; font-weight: 600; }
+
+        .input-icon { position: relative; margin-bottom: 20px; }
+        .input-icon input {
+            width: 100%;
+            padding: 14px 14px 14px 48px;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+        }
+        .input-icon input::placeholder { color: rgba(255,255,255,0.7); }
+        .input-icon input:focus {
+            outline: none;
+            border-color: #4e9af1;
+            box-shadow: 0 0 0 3px rgba(78,154,241,0.3);
+        }
+        .input-icon img {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            opacity: 0.8;
+        }
+
+        button.login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #153369;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 10px 0 25px;
+        }
+        button.login-btn:hover { background: #1e4d8c; transform: translateY(-1px); }
+
+        .bottom-links {
+            display: flex;
+            justify-content: flex-start;
+            gap: 30px;
+            font-size: 14px;
+        }
+        .bottom-links a {
+            color: #ffffff;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .bottom-links a:hover { color: white; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <!-- 语言切换 -->
+    <div class="lang-switch">
+        <a href="#" class="active" id="lang-zh">中文</a>
+        <a href="#" id="lang-en">Eng</a>
+    </div>
+
+    <!-- 登录卡片 -->
+    <div class="login-container">
+        <img src="/static/img/CUMT2.png" alt="CUMT Logo" class="logo">
+
+        <!-- 标题 -->
+        <h2 data-zh="账号登录" data-en="Account Login">账号登录</h2>
+
+        <form id="myForm">
+            <div class="input-icon">
+                <img src="/static/img/username-icon.png" alt="User">
+                <input type="text" id="username" name="username"
+                       data-zh-placeholder="请输入学号/工号"
+                       data-en-placeholder="Please enter student ID/work ID"
+                       placeholder="请输入学号/工号" required>
+            </div>
+
+            <div class="input-icon">
+                <img src="/static/img/password-icon.png" alt="Lock">
+                <input type="password" id="password" name="password"
+                       data-zh-placeholder="请输入密码"
+                       data-en-placeholder="Please enter Password"
+                       placeholder="请输入密码" required>
+            </div>
+
+            <button type="submit" class="login-btn"
+                    data-zh="登录" data-en="Login">登录</button>
+        </form>
+
+        <div class="bottom-links">
+            <a href="#" onclick="forgetPassword()"
+               data-zh="忘记密码" data-en="Forget password">忘记密码</a>
+            <a href="https://nic.cumt.edu.cn/" target="_blank"
+               data-zh="在线帮助" data-en="Help">在线帮助</a>
+        </div>
+    </div>
+
+    <script>
+        const url = 'http://localhost:8000';
+
+        // 翻译表（只写需要切换的文字）
+        const translations = {
+            zh: {
+                title: "账号登录",
+                username: "请输入学号/工号",
+                password: "请输入密码",
+                button: "登录",
+                forget: "忘记密码",
+                help: "在线帮助"
+            },
+            en: {
+                title: "Account Login",
+                username: "Please enter student ID/work ID",
+                password: "Please enter Password",
+                button: "Login",
+                forget: "Forget password",
+                help: "Help"
+            }
+        };
+
+        // 切换语言函数
+        function switchLanguage(lang) {
+            document.querySelector('h2').textContent = translations[lang].title;
+            document.querySelector('#username').placeholder = translations[lang].username;
+            document.querySelector('#password').placeholder = translations[lang].password;
+            document.querySelector('.login-btn').textContent = translations[lang].button;
+            document.querySelectorAll('.bottom-links a')[0].textContent = translations[lang].forget;
+            document.querySelectorAll('.bottom-links a')[1].textContent = translations[lang].help;
+
+            // 高亮当前语言
+            document.getElementById('lang-zh').classList.toggle('active', lang === 'zh');
+            document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+        }
+
+        // 绑定点击事件
+        document.getElementById('lang-zh').onclick = e => { e.preventDefault(); switchLanguage('zh'); };
+        document.getElementById('lang-en').onclick = e => { e.preventDefault(); switchLanguage('en'); };
+
+        // 页面加载时记住上次选择（可选）
+        const savedLang = localStorage.getItem('language') || 'zh';
+        switchLanguage(savedLang);
+        if (savedLang === 'en') {
+            document.getElementById('lang-en').classList.add('active');
+            document.getElementById('lang-zh').classList.remove('active');
+        }
+
+        function forgetPassword() {
+            const msg = document.documentElement.lang === 'en' ?
+                "Please contact administrator: admin@cumt.edu.cn" :
+                "请联系管理员 admin@cumt.edu.cn";
+            alert(msg);
+        }
+
+        // 初始化 localStorage
+        localStorage.setItem("userId", -1);
+        localStorage.setItem("loginTime", 0);
+
+        // 登录逻辑（保持不变）
+        document.getElementById('myForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            fetch(`${url}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            })
+            .then(res => res.ok ? res.json() : Promise.reject())
+            .then(data => {
+                if (data.status === "success") {
+                    localStorage.setItem('userId', username);
+                    localStorage.setItem('loginTime', new Date().getTime());
+                    localStorage.setItem('userType', data.userType || '');
+                    localStorage.setItem('language', document.getElementById('lang-en').classList.contains('active') ? 'en' : 'zh');
+
+                    if (username === 'admin') {
+                        location.href = 'admin.html';
+                    } else {
+                        if (data.init === "1") {
+                            const msg = document.getElementById('lang-en').classList.contains('active') ?
+                                "This is your first login, please change your password soon" :
+                                "当前为初次登录，请尽快修改密码";
+                            alert(msg);
+                        }
+                        location.href = 'index.html';
+                    }
+                } else {
+                    const msg = document.getElementById('lang-en').classList.contains('active') ?
+                        "Incorrect username or password" : "账号或密码错误";
+                    alert(msg);
+                }
+            })
+            .catch(() => {
+                const msg = document.getElementById('lang-en').classList.contains('active') ?
+                    "Server connection failed" : "服务器连接失败";
+                alert(msg);
+            });
+        });
+    </script>
+</body>
+</html>

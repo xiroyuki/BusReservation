@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>管理员中心</title>
+    <link rel="icon" href="/static/img/CUMT.png" type="image/png">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+        }
+        /* 管理员页面模块 */
+        .container {
+            max-width: 900px;  /* 增加宽度 */
+            margin: 10px auto;
+            padding: 20px;
+            background: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        h2 {
+            text-align: center;
+            color: #153369;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        h3 {
+            color: #333;
+            margin: 20px 0 15px 0;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        label {
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="time"], select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #153369;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #1e4d8c;
+            transform: translateY(-1px);
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        /* 底部菜单栏 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: #333;
+            padding: 15px 0;
+            display: flex;
+            justify-content: space-around;
+            font-size: 16px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px;
+            transition: all 0.3s;
+        }
+        .nav-item.active {
+            background: #153369;
+            color: white;
+        }
+        .nav-item:hover:not(.active) {
+            background: #555;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        /* 返回主页按钮 */
+        .return-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: #153369;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 1000;
+            font-size: 14px;
+        }
+        .return-home:hover {
+            background: #1e4d8c;
+        }
+        .avatar-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            z-index: 1000;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #153369;
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1001;
+            min-width: 120px;
+        }
+        .dropdown-menu a {
+            display: block;
+            padding: 12px 15px;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+        .dropdown-menu a:hover {
+            background: #f5f5f5;
+        }
+        .logout-button {
+            color: #d9534f !important;
+            font-weight: bold;
+        }
+        .warn-text {
+            color: #d9534f;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        .success-text {
+            color: #5cb85c;
+            font-size: 14px;
+        }
+        /* 班车卡片 */
+        .bus-schedule-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .bus-schedule-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .bus-schedule-card h4 {
+            margin: 0;
+            color: #153369;
+            font-size: 16px;
+        }
+        .bus-schedule-card p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .bus-schedule-card button {
+            padding: 8px 15px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        /* 筛选器样式 */
+        .filter-container {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .filter-label {
+            font-weight: bold;
+            color: #555;
+            font-size: 14px;
+        }
+        .filter-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+        .filter-btn {
+            background: #6c757d;
+            padding: 8px 15px;
+            font-size: 13px;
+        }
+        .filter-btn:hover {
+            background: #5a6268;
+        }
+        .filter-btn.reset {
+            background: #dc3545;
+        }
+        .filter-btn.reset:hover {
+            background: #c82333;
+        }
+        /* 表格样式 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        .data-table th {
+            background: #153369;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+        }
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        /* 统计卡片 */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #153369;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #153369;
+            margin: 10px 0;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+        /* 模窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 30px;
+            border: none;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .modal-text {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .confirm-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .confirm-button {
+            padding: 10px 25px;
+            min-width: 100px;
+        }
+        .initButton {
+            background-color: #f0ad4e;
+        }
+        .initButton:hover {
+            background-color: #ec971f;
+        }
+        .danger-button {
+            background-color: #dc3545;
+        }
+        .danger-button:hover {
+            background-color: #c82333;
+        }
+        /* 滚动区域 */
+        .scrollable-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            background: white;
+        }
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .container {
+                max-width: 95%;
+                padding: 15px;
+            }
+            .bottom-nav {
+                font-size: 14px;
+                padding: 10px 0;
+            }
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="avatar-container" onclick="toggleDropdown()">
+        <img src="/static/img/defaultuser.png" alt="User Avatar" class="user-avatar">
+        <div class="dropdown-menu" id="dropdownMenu">
+            <a href="login.html" class="logout-button">退出登录</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!--班车添加-->
+        <div id="addBus" class="tab-content active">
+            <h2>班车添加</h2>
+            <form id="busForm">
+                <div class="form-group">
+                    <label for="origin">出发地</label>
+                    <input type="text" id="origin" name="origin" placeholder="例如：南湖" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="destination">目的地</label>
+                    <input type="text" id="destination" name="destination" placeholder="例如：文昌" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="busType">班车类型</label>
+                    <select id="busType" name="busType" required>
+                        <option value="">请选择类型</option>
+                        <option value="师生车">师生车</option>
+                        <option value="教职工车">教职工车</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">日期</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="time">时间</label>
+                    <input type="time" id="time" name="time" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="plate">车牌号</label>
+                    <input type="text" id="plate" name="plate" placeholder="例如：苏C12345" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="seats">总座位数</label>
+                    <input type="text" id="seats" name="seats" placeholder="例如：40" required>
+                </div>
+
+                <button type="submit">添加班车</button>
+            </form>
+        </div>
+
+        <!--班车管理-->
+        <div id="busManage" class="tab-content">
+            <h2>班车管理</h2>
+            <p class="warn-text">* 有用户预约的班车无法删除。若需修改班车信息请删除再添加。</p>
+            <div class="filter-container">
+                <h4 style="margin-top: 0; color: #555;">筛选条件</h4>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label class="filter-label">日期范围</label>
+                        <input type="date" id="busDateFrom" style="margin-bottom: 5px;">
+                        <span style="text-align: center;">至</span>
+                        <input type="date" id="busDateTo">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">出发地</label>
+                        <select id="busOriginFilter">
+                            <option value="">全部</option>
+                            <option value="南湖">南湖</option>
+                            <option value="文昌">文昌</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">班车类型</label>
+                        <select id="busTypeFilter">
+                            <option value="">全部</option>
+                            <option value="师生车">师生车</option>
+                            <option value="教职工车">教职工车</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-controls">
+                    <button class="filter-btn" onclick="filterBusSchedules()">筛选</button>
+                    <button class="filter-btn reset" onclick="resetBusFilter()">重置</button>
+                </div>
+            </div>
+
+            <div class="bus-schedule-cards">
+                <!-- 班次信息将在这里动态生成 -->
+            </div>
+        </div>
+
+        <!--用户管理-->
+        <div id="userManage" class="tab-content">
+            <h2>用户管理</h2>
+            <p class="warn-text">* 重置用户密码后，用户密码将恢复为初始密码</p>
+
+            <form id="userForm">
+                <div class="form-group">
+                    <label for="userId">用户账号</label>
+                    <input type="text" id="userId" name="userId" placeholder="请输入用户ID" required>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" onclick="queryUser()">查询用户信息</button>
+                </div>
+            </form>
+
+            <!-- 显示用户信息的区域 -->
+            <div id="userInfoDisplay" style="display: none; margin-top: 20px; padding: 20px; border: 1px solid #ddd; border-radius: 8px; background: #f9f9f9;">
+                <h3 style="margin-top: 0; color: #333;">用户信息</h3>
+                <div class="form-group">
+                    <label for="userTypeDisplay">用户类型</label>
+                    <input type="text" id="userTypeDisplay" readonly style="background: #eee; cursor: not-allowed;">
+                </div>
+
+                <div class="form-group">
+                    <label for="usernameDisplay">用户名</label>
+                    <input type="text" id="usernameDisplay" readonly style="background: #eee; cursor: not-allowed;">
+                </div>
+
+                <div class="form-group">
+                    <label for="emailDisplay">用户邮箱</label>
+                    <input type="text" id="emailDisplay" readonly style="background: #eee; cursor: not-allowed;">
+                </div>
+
+                <div class="button-group">
+                    <button class="initButton" type="button" onclick="initPassword()">重置密码</button>
+                </div>
+            </div>
+        </div>
+
+        <!--需求预测-->
+        <div id="demandPredict" class="tab-content">
+            <h2>需求预测</h2>
+
+            <!-- 预测控制面板 -->
+            <div class="filter-container">
+                <h4 style="margin-top: 0; color: #555;">预测设置</h4>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label class="filter-label">预测开始日期</label>
+                        <input type="date" id="predictStartDate">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">预测结束日期</label>
+                        <input type="date" id="predictEndDate">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">班车类型</label>
+                        <select id="predictBusType">
+                            <option value="全部" selected>全部</option>
+                            <option value="师生车">师生车</option>
+                            <option value="教职工车">教职工车</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-controls">
+                    <button class="filter-btn" onclick="generatePrediction()">生成预测</button>
+                    <button class="filter-btn reset" onclick="resetPrediction()">重置</button>
+                </div>
+            </div>
+
+            <!-- 预测结果展示 -->
+            <div id="predictionResults" style="display: none;">
+                <h3>预测结果</h3>
+                <div class="stats-container" id="predictionStats"></div>
+
+                <!-- 预测详情表格 -->
+                <div style="margin-bottom: 20px;">
+                    <h4>预测详情</h4>
+                    <div class="scrollable-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>时间</th>
+                                    <th>路线</th>
+                                    <th style="text-align: center;">班车类型</th>
+                                    <th style="text-align: center;">固定座位</th>
+                                    <th style="text-align: center;">预测人数</th>
+                                    <th style="text-align: center;">占用率</th>
+                                </tr>
+                            </thead>
+                            <tbody id="predictionTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 调度建议 -->
+                <div>
+                    <h4>调度建议</h4>
+                    <div class="scrollable-container" id="suggestionsList" style="max-height: 200px;"></div>
+                </div>
+            </div>
+
+            <!-- 历史数据展示 -->
+            <div id="historicalData" style="display: block;">
+                <h3>历史数据</h3>
+
+                <!-- 历史数据筛选器 -->
+                <div class="filter-container">
+                    <h4 style="margin-top: 0; color: #555;">历史数据筛选</h4>
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label class="filter-label">日期范围</label>
+                            <input type="date" id="historyDateFrom">
+                            <span style="text-align: center; margin: 5px 0;">至</span>
+                            <input type="date" id="historyDateTo">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">出发地</label>
+                            <select id="historyOriginFilter">
+                                <option value="">全部</option>
+                                <option value="南湖">南湖</option>
+                                <option value="文昌">文昌</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">目的地</label>
+                            <select id="historyDestinationFilter">
+                                <option value="">全部</option>
+                                <option value="南湖">南湖</option>
+                                <option value="文昌">文昌</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">班车类型</label>
+                            <select id="historyBusTypeFilter">
+                                <option value="">全部</option>
+                                <option value="师生车">师生车</option>
+                                <option value="教职工车">教职工车</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-controls">
+                        <button class="filter-btn" onclick="filterHistoricalData()">筛选</button>
+                        <button class="filter-btn reset" onclick="resetHistoryFilter()">重置</button>
+                    </div>
+                </div>
+
+                <div class="scrollable-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>时间</th>
+                                <th>路线</th>
+                                <th>类型</th>
+                                <th style="text-align: center;">预约数</th>
+                                <th style="text-align: center;">总座位</th>
+                                <th style="text-align: center;">占用率</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historicalTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部菜单栏 -->
+    <div class="bottom-nav">
+        <a href="#addBus" class="nav-item active">班车添加</a>
+        <a href="#busManage" class="nav-item" onclick="querySchedules()">班车管理</a>
+        <a href="#userManage" class="nav-item">用户管理</a>
+        <a href="#demandPredict" class="nav-item" onclick="loadPredictionTab()">需求预测</a>
+    </div>
+
+    <!-- 确认模态框 -->
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-text">
+                <h3 id="confirmInfo">展示告警信息</h3>
+            </div>
+            <div class="confirm-buttons">
+                <button class="confirm-button" onclick="confirm()">确认</button>
+                <button class="confirm-button danger-button" onclick="cancel()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!--登录控制-->
+    <script>
+        url = 'http://localhost:8000';
+        userId = localStorage.getItem('userId');
+
+        if (userId == -1) {
+            alert("当前未登录，请登录");
+            window.location.href = "login.html";
+        }
+    </script>
+
+    <!-- 页面控制 -->
+    <script>
+        // 菜单栏事件
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tabId = this.getAttribute('href').substring(1);
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.classList.remove('active');
+                });
+                document.getElementById(tabId).classList.add('active');
+                this.classList.add('active');
+            });
+        });
+
+        // 下拉菜单
+        function toggleDropdown() {
+            const dropdown = document.getElementById('dropdownMenu');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.matches('.avatar-container') && !event.target.matches('.user-avatar')) {
+                const dropdown = document.getElementById('dropdownMenu');
+                if (dropdown.style.display === 'block') {
+                    dropdown.style.display = 'none';
+                }
+            }
+        }
+    </script>
+
+    <!--班车添加-->
+    <script>
+        // 设置默认日期为今天
+        document.getElementById('date').valueAsDate = new Date();
+
+        document.getElementById('busForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const origin = document.getElementById('origin').value.trim();
+            const destination = document.getElementById('destination').value.trim();
+            const busType = document.getElementById('busType').value;
+            const date = document.getElementById('date').value;
+            const time = document.getElementById('time').value;
+            const plate = document.getElementById('plate').value.trim();
+            const seats = document.getElementById('seats').value.trim();
+
+            // 验证输入
+            if (!origin || !destination) {
+                alert("请填写出发地和目的地");
+                return;
+            }
+
+            if (busType != '师生车' && busType != '教职工车') {
+                alert("班车类型错误！仅限为师生车或教职工车");
+                return;
+            }
+
+            // 验证时间
+            const busTime = new Date(date + " " + time);
+            const now = new Date();
+            if (busTime - now < 0) {
+                alert("不能添加过去的班车");
+                return;
+            }
+
+            // 验证座位数
+            if (!seats || isNaN(seats) || parseInt(seats) <= 0) {
+                alert("请输入有效的座位数");
+                return;
+            }
+
+            let json = JSON.stringify({
+                "origin": origin,
+                'destination': destination,
+                'busType': busType,
+                'date': date,
+                'time': time,
+                'plate': plate,
+                'seats': seats
+            });
+
+            // 发送请求
+            fetch(`${url}/addBus`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: json
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status == "success") {
+                    alert("添加成功");
+                    // 清空表单
+                    document.getElementById('busForm').reset();
+                    document.getElementById('date').valueAsDate = new Date();
+                } else {
+                    alert("添加失败：" + (data.message || "未知错误"));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("服务器连接失败");
+            });
+        });
+    </script>
+
+    <!--班车管理-->
+    <script>
+        // 查询所有班次
+        let timeId = -1;
+        let allBusSchedules = []; // 存储所有班车数据
+
+        function querySchedules() {
+            // 发送请求到后端
+            let json = JSON.stringify({'date': 'any', 'userType': 'admin'});
+            fetch(`${url}/queryAll`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: json
+            })
+            .then(response => response.json())
+            .then(data => {
+                allBusSchedules = data;
+                displaySchedules(data);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("服务器连接失败");
+            });
+        }
+
+        // 筛选班车数据
+        function filterBusSchedules() {
+            const dateFrom = document.getElementById('busDateFrom').value;
+            const dateTo = document.getElementById('busDateTo').value;
+            const origin = document.getElementById('busOriginFilter').value;
+            const busType = document.getElementById('busTypeFilter').value;
+
+            let filtered = allBusSchedules;
+
+            // 按日期筛选
+            if (dateFrom) {
+                filtered = filtered.filter(bus => bus.date >= dateFrom);
+            }
+            if (dateTo) {
+                filtered = filtered.filter(bus => bus.date <= dateTo);
+            }
+
+            // 按出发地筛选
+            if (origin) {
+                filtered = filtered.filter(bus => bus.origin === origin);
+            }
+
+            // 按班车类型筛选
+            if (busType) {
+                filtered = filtered.filter(bus => bus.busType === busType);
+            }
+
+            displaySchedules(filtered);
+        }
+
+        // 重置班车筛选
+        function resetBusFilter() {
+            document.getElementById('busDateFrom').value = '';
+            document.getElementById('busDateTo').value = '';
+            document.getElementById('busOriginFilter').value = '';
+            document.getElementById('busTypeFilter').value = '';
+            displaySchedules(allBusSchedules);
+        }
+
+        // 展示班次信息
+        function displaySchedules(busSchedules) {
+            const busSchedulesContainer = document.querySelector('.bus-schedule-cards');
+            busSchedulesContainer.innerHTML = '';
+
+            if (!busSchedules || busSchedules.length === 0) {
+                busSchedulesContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <p style="font-size: 16px;">没有找到符合条件的班车</p>
+                    </div>
+                `;
+                return;
+            }
+
+            busSchedules.forEach(schedule => {
+                const dateText = schedule.date
+                    ? schedule.date.replace(/-/g, '年').replace(/年(\d{2})$/, '月$1日')
+                    : '日期未知';
+
+                const totalSeats = schedule.totalSeats || schedule.seats;
+                const availableSeats = schedule.seats;
+                const booked = totalSeats - availableSeats;
+                const isFull = availableSeats <= 0;
+
+                // 是否已过发车时间
+                const busDateTime = new Date(schedule.date + " " + schedule.time + ":00");
+                const now = new Date();
+                const isPast = busDateTime - now < 0;
+
+                const scheduleCard = document.createElement('div');
+                scheduleCard.className = 'bus-schedule-card';
+                scheduleCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 14px; color: #153369; font-weight: bold; margin-bottom: 4px;">${dateText}</div>
+                            <div style="font-size: 16px; color:#333; font-weight: 500;">${schedule.origin} → ${schedule.destination}</div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+                                <span style="font-size: 14px; color: #666;">${schedule.time.slice(0,5)}</span>
+                                <span style="font-size: 13px; background: ${schedule.busType === '师生车' ? '#e3f2fd' : '#fff3cd'};
+                                    color: ${schedule.busType === '师生车' ? '#1565c0' : '#856404'};
+                                    padding: 2px 8px; border-radius: 10px;">
+                                    ${schedule.busType}
+                                </span>
+                            </div>
+                            <div style="font-size: 13px; color: #888; margin-top: 6px;">
+                                车牌：${schedule.plate} | 总座位：${totalSeats}
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 24px; font-weight: bold; color: ${isFull ? '#dc3545' : '#28a745'};">
+                                ${availableSeats}
+                            </div>
+                            <div style="font-size: 12px; color: #666;">剩余座位</div>
+                        </div>
+                    </div>
+                    <div style="width:100%; height:1px; background:#eee; margin: 12px 0;"></div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-size: 13px; color: #666;">
+                            ${isFull ? "已满员" : `已预约 ${booked}/${totalSeats}`}
+                            ${isPast ? " | 已发车" : ""}
+                        </div>
+                        <button onclick="deleteBus(${schedule.busId})"
+                                style="padding: 8px 16px; font-size: 13px;"
+                                ${isPast || isFull ? 'disabled' : ''}
+                                class="${isPast || isFull ? 'filter-btn' : 'danger-button'}">
+                            删除
+                        </button>
+                    </div>
+                `;
+
+                busSchedulesContainer.appendChild(scheduleCard);
+            });
+        }
+
+        function deleteBus(busId) {
+            // 显示确认对话框
+            document.getElementById("confirmInfo").innerHTML = `确定要删除这个班车吗？<br><small>此操作不可撤销</small>`;
+            document.getElementById("myModal").style.display = "block";
+
+            // 存储要删除的busId
+            window.currentDeleteBusId = busId;
+        }
+    </script>
+
+    <!--用户管理-->
+    <script>
+        // 查询用户信息
+        function queryUser() {
+            const curUserId = document.getElementById('userId').value.trim();
+
+            if (!curUserId) {
+                alert("请输入用户ID");
+                return;
+            }
+
+            let json = JSON.stringify({"userId": curUserId});
+
+            fetch(`${url}/queryUser`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: json
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status == "success") {
+                    // 显示用户信息区域
+                    document.getElementById('userInfoDisplay').style.display = 'block';
+
+                    // 填充用户信息
+                    document.getElementById('userTypeDisplay').value = data.userType || '';
+                    document.getElementById('usernameDisplay').value = data.username || '';
+                    document.getElementById('emailDisplay').value = data.email || '';
+                } else {
+                    // 隐藏用户信息区域
+                    document.getElementById('userInfoDisplay').style.display = 'none';
+                    alert("查询失败或用户不存在");
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("服务器连接失败");
+            });
+        }
+
+        // 重置密码功能
+        function initPassword() {
+            const curUserId = document.getElementById('userId').value.trim();
+
+            if (!curUserId) {
+                alert("请输入用户ID");
+                return;
+            }
+
+            // 显示确认对话框
+            document.getElementById("confirmInfo").innerHTML = `确认重置用户 ${curUserId} 的密码吗？<br><small>重置后密码将恢复为初始密码</small>`;
+            document.getElementById("myModal").style.display = "block";
+
+            // 临时存储当前操作的用户ID
+            window.currentOperationUserId = curUserId;
+        }
+
+        // 确认函数
+        function confirm() {
+            // 如果当前有用户操作，说明是重置密码
+            if (window.currentOperationUserId) {
+                const curUserId = window.currentOperationUserId;
+
+                if (!curUserId) {
+                    alert("用户ID无效");
+                    return;
+                }
+
+                // 发送重置密码请求
+                fetch(`${url}/initPassword`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({userId: curUserId})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status == "success") {
+                        alert('密码重置成功！\n用户初始密码已恢复');
+                        document.getElementById('userId').value = '';
+                        document.getElementById('userInfoDisplay').style.display = 'none';
+                    } else {
+                        alert('重置失败：' + (data.message || '未知错误'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert("服务器连接失败");
+                });
+
+                // 关闭模态框
+                document.getElementById("myModal").style.display = "none";
+                window.currentOperationUserId = null;
+            }
+            // 如果当前有班车删除操作
+            else if (window.currentDeleteBusId) {
+                // 处理班车删除
+                const busId = String(window.currentDeleteBusId);
+                let json = JSON.stringify({'busId': busId});
+
+                fetch(`${url}/deleteBus`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: json
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status == 'success') {
+                        alert("删除成功");
+                        querySchedules();
+                    }
+                    else if (data.status == 'booked') {
+                        alert("有用户预定了该班车，不可删除");
+                    }
+                    else {
+                        alert("删除失败");
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert("服务器连接失败");
+                });
+
+                // 关闭模态框并清除临时变量
+                document.getElementById("myModal").style.display = "none";
+                window.currentDeleteBusId = null;
+            }
+        }
+
+        // 修改取消函数
+        function cancel() {
+            document.getElementById("myModal").style.display = "none";
+            // 清除所有可能的临时变量
+            window.currentOperationUserId = null;
+            window.currentDeleteBusId = null;
+        }
+    </script>
+
+    <!--需求预测功能-->
+    <script>
+        let currentHistoricalData = []; // 存储历史数据
+
+        // 显示历史数据（点击筛选按钮时调用）
+        function showHistoricalData() {
+            // 如果历史数据区域已经显示且有数据，直接显示
+            if (document.getElementById('historicalData').style.display === 'block' &&
+                currentHistoricalData.length > 0) {
+                return;
+            }
+
+            // 否则获取并显示历史数据
+            viewHistoricalData();
+        }
+
+        // 加载预测标签页
+        function loadPredictionTab() {
+            // 清空初始值，让用户手动选择
+            document.getElementById('predictStartDate').value = '';
+            document.getElementById('predictEndDate').value = '';
+            document.getElementById('predictBusType').value = '全部'; // 默认选择全部
+
+            // 显示预测结果和历史数据
+            document.getElementById('predictionResults').style.display = 'none';
+            viewHistoricalData();
+        }
+
+        // 重置预测设置
+        function resetPrediction() {
+            document.getElementById('predictStartDate').value = '';
+            document.getElementById('predictEndDate').value = '';
+            document.getElementById('predictBusType').value = '全部';
+
+            // 隐藏预测结果
+            document.getElementById('predictionResults').style.display = 'none';
+        }
+
+        // 生成预测
+        function generatePrediction() {
+            const startDate = document.getElementById('predictStartDate').value;
+            const endDate = document.getElementById('predictEndDate').value;
+            const busType = document.getElementById('predictBusType').value;
+
+            if (!startDate || !endDate) {
+                alert('请先选择开始日期和结束日期');
+                return;
+            }
+
+            if (new Date(startDate) > new Date(endDate)) {
+                alert("结束日期不能早于开始日期");
+                return;
+            }
+
+            // 根据选择构建请求数据
+            const requestData = {
+                start_date: startDate,
+                end_date: endDate,
+                bus_type: busType === '全部' ? '' : busType  // 如果是全部则传空字符串
+            };
+
+            fetch(`${url}/predictDemand`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayPredictionResults(data);
+                generateSuggestions(data);
+                document.getElementById('predictionResults').style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("预测生成失败");
+                document.getElementById('predictionResults').style.display = 'none';
+            });
+        }
+
+        // 显示预测结果
+        function displayPredictionResults(predictions) {
+            const resultsDiv = document.getElementById('predictionResults');
+            const tableBody = document.getElementById('predictionTable');
+
+            resultsDiv.style.display = 'block';
+            tableBody.innerHTML = '';
+
+            if (predictions.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px;">无预测数据</td></tr>';
+
+                document.getElementById('predictionStats').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">预测班次</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">平均预测人数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">0%</div>
+                        <div class="stat-label">平均占用率</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">高需求班次</div>
+                    </div>
+                `;
+
+                document.getElementById('suggestionsList').innerHTML =
+                    '<p style="text-align: center; color: #666;">暂无预测数据，无法生成建议</p>';
+                return;
+            }
+
+            // 按班车类型分组统计
+            const busTypeStats = {};
+            predictions.forEach(pred => {
+                const type = pred.bus_type;
+                if (!busTypeStats[type]) {
+                    busTypeStats[type] = {
+                        count: 0,
+                        totalPredicted: 0,
+                        totalSeats: 0,
+                        highDemand: 0
+                    };
+                }
+                busTypeStats[type].count++;
+                busTypeStats[type].totalPredicted += pred.predicted;
+                busTypeStats[type].totalSeats += (pred.fixed_seats || pred.suggested);
+                if (pred.predicted > (pred.fixed_seats || pred.suggested) * 0.8) {
+                    busTypeStats[type].highDemand++;
+                }
+            });
+
+            // 总体统计
+            const totalPredicted = predictions.reduce((sum, item) => sum + item.predicted, 0);
+            const avgPredicted = Math.round(totalPredicted / predictions.length);
+            const totalSeats = predictions.reduce((sum, item) => sum + (item.fixed_seats || item.suggested), 0);
+            const avgOccupancy = ((totalPredicted / totalSeats) * 100).toFixed(1);
+            const highDemand = predictions.filter(item => item.predicted > (item.fixed_seats || item.suggested) * 0.8).length;
+
+            // 显示统计信息
+            let statsHTML = '';
+
+            if (Object.keys(busTypeStats).length > 1) {
+                // 如果有多种班车类型，显示分类统计
+                for (const [type, stats] of Object.entries(busTypeStats)) {
+                    const typeOccupancy = ((stats.totalPredicted / stats.totalSeats) * 100).toFixed(1);
+                    statsHTML += `
+                        <div class="stat-card">
+                            <div class="stat-value">${stats.count}</div>
+                            <div class="stat-label">${type}班次</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${Math.round(stats.totalPredicted / stats.count)}</div>
+                            <div class="stat-label">${type}平均人数</div>
+                        </div>
+                    `;
+                }
+
+                statsHTML += `
+                    <div class="stat-card">
+                        <div class="stat-value">${avgOccupancy}%</div>
+                        <div class="stat-label">总平均占用率</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${highDemand}</div>
+                        <div class="stat-label">高需求班次</div>
+                    </div>
+                `;
+            } else {
+                // 只有一种班车类型
+                statsHTML = `
+                    <div class="stat-card">
+                        <div class="stat-value">${predictions.length}</div>
+                        <div class="stat-label">预测班次</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${avgPredicted}</div>
+                        <div class="stat-label">平均预测人数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${avgOccupancy}%</div>
+                        <div class="stat-label">平均占用率</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${highDemand}</div>
+                        <div class="stat-label">高需求班次(>80%)</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('predictionStats').innerHTML = statsHTML;
+
+            // 填充表格
+            predictions.forEach(pred => {
+                const fixedSeats = pred.fixed_seats || pred.suggested;
+                const occupancyRate = (pred.predicted / fixedSeats * 100).toFixed(1);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${pred.date}</td>
+                    <td>${pred.time}</td>
+                    <td>${pred.origin} → ${pred.destination}</td>
+                    <td style="text-align: center;">
+                        <span style="font-size: 12px;
+                              background: ${pred.bus_type === '师生车' ? '#e3f2fd' : '#fff3cd'};
+                              color: ${pred.bus_type === '师生车' ? '#1565c0' : '#856404'};
+                              padding: 2px 6px;
+                              border-radius: 10px;
+                              font-weight: normal;">
+                            ${pred.bus_type}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="color: #333; font-weight: bold;">${fixedSeats}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="display: inline-block; padding: 2px 8px;
+                              background: ${getColorForDemand(pred.predicted, fixedSeats)};
+                              color: white; border-radius: 3px; font-weight: bold;">
+                            ${pred.predicted}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="display: inline-block; padding: 2px 8px;
+                              background: ${parseFloat(occupancyRate) > 80 ? '#dc3545' :
+                                          parseFloat(occupancyRate) > 60 ? '#ffc107' : '#28a745'};
+                              color: white; border-radius: 3px;">
+                            ${occupancyRate}%
+                        </span>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 根据占用率着色
+        function getColorForDemand(demand, totalSeats) {
+            const occupancy = demand / totalSeats;
+            if (occupancy > 0.8) return '#dc3545';  // 红色
+            if (occupancy > 0.6) return '#fd7e14';  // 橙色
+            if (occupancy > 0.4) return '#ffc107';  // 黄色
+            return '#28a745';  // 绿色
+        }
+
+        // 生成智能建议（更新建议逻辑）
+        function generateSuggestions(predictions) {
+            const suggestionsDiv = document.getElementById('suggestionsList');
+
+            if (predictions.length === 0) {
+                suggestionsDiv.innerHTML = '<p style="text-align: center; color: #666;">暂无预测数据，无法生成建议</p>';
+                return;
+            }
+
+            // 按班车类型分组分析
+            const typeGroups = {};
+            predictions.forEach(pred => {
+                const type = pred.bus_type;
+                if (!typeGroups[type]) {
+                    typeGroups[type] = [];
+                }
+                typeGroups[type].push(pred);
+            });
+
+            let suggestionsHTML = '';
+
+            // 分析每种班车类型的需求情况
+            for (const [type, typePredictions] of Object.entries(typeGroups)) {
+                const highOccupancy = typePredictions.filter(p => {
+                    const seats = p.fixed_seats || p.suggested;
+                    return p.predicted / seats > 0.8;
+                });
+
+                const lowOccupancy = typePredictions.filter(p => {
+                    const seats = p.fixed_seats || p.suggested;
+                    return p.predicted / seats < 0.3;
+                });
+
+                if (highOccupancy.length > 0) {
+                    suggestionsHTML += `
+                        <div style="background: #fff3cd; border-left: 4px solid #ffc107;
+                                    padding: 10px; margin-bottom: 10px; border-radius: 4px;">
+                            <strong>🚌 ${type} - 建议增加班次</strong>
+                            <p style="margin: 5px 0; font-size: 14px;">${highOccupancy.length}个班次预测占用率超过80%</p>
+                            <p style="margin: 5px 0; font-size: 13px;">建议：增加${type}在高峰时段班次</p>
+                        </div>
+                    `;
+                }
+
+                if (lowOccupancy.length > 0) {
+                    suggestionsHTML += `
+                        <div style="background: #d4edda; border-left: 4px solid #28a745;
+                                    padding: 10px; margin-bottom: 10px; border-radius: 4px;">
+                            <strong>💰 ${type} - 优化资源</strong>
+                            <p style="margin: 5px 0; font-size: 14px;">${lowOccupancy.length}个班次预测占用率低于30%</p>
+                            <p style="margin: 5px 0; font-size: 13px;">建议：合并${type}班次或调整发车时间</p>
+                        </div>
+                    `;
+                }
+            }
+
+            // 分析整体情况
+            const totalSeats = predictions.reduce((sum, item) => sum + (item.fixed_seats || item.suggested), 0);
+            const totalPredicted = predictions.reduce((sum, item) => sum + item.predicted, 0);
+            const overallOccupancy = (totalPredicted / totalSeats * 100).toFixed(1);
+
+            if (parseFloat(overallOccupancy) > 70) {
+                suggestionsHTML += `
+                    <div style="background: #f8d7da; border-left: 4px solid #dc3545;
+                                padding: 10px; margin-bottom: 10px; border-radius: 4px;">
+                        <strong>⚠️ 整体运力紧张</strong>
+                        <p style="margin: 5px 0; font-size: 14px;">整体预测占用率${overallOccupancy}%，超过70%</p>
+                        <p style="margin: 5px 0; font-size: 13px;">建议：考虑整体增加班次或使用大型车辆</p>
+                    </div>
+                `;
+            } else if (parseFloat(overallOccupancy) < 40) {
+                suggestionsHTML += `
+                    <div style="background: #e2e3e5; border-left: 4px solid #6c757d;
+                                padding: 10px; margin-bottom: 10px; border-radius: 4px;">
+                        <strong>💡 运力充足</strong>
+                        <p style="margin: 5px 0; font-size: 14px;">整体预测占用率${overallOccupancy}%，低于40%</p>
+                        <p style="margin: 5px 0; font-size: 13px;">建议：可以适当减少班次或使用小型车辆</p>
+                    </div>
+                `;
+            }
+
+            suggestionsDiv.innerHTML = suggestionsHTML || '<p style="text-align: center; color: #666;">暂无特殊建议</p>';
+        }
+
+        // 查看历史数据
+        function viewHistoricalData() {
+            // 先显示历史数据区域
+            document.getElementById('historicalData').style.display = 'block';
+
+            // 显示加载状态
+            document.getElementById('historicalTable').innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px;">正在加载历史数据...</td></tr>';
+
+            fetch(`${url}/getHistoricalDemand`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                currentHistoricalData = data;
+                displayHistoricalData(data);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('historicalTable').innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px; color: #dc3545;">获取历史数据失败</td></tr>';
+            });
+        }
+
+        // 筛选历史数据
+        function filterHistoricalData() {
+            // 如果没有数据，先获取数据
+            if (currentHistoricalData.length === 0) {
+                viewHistoricalData();
+                return;
+            }
+
+            // 获取筛选条件
+            const dateFrom = document.getElementById('historyDateFrom').value;
+            const dateTo = document.getElementById('historyDateTo').value;
+            const origin = document.getElementById('historyOriginFilter').value;
+            const destination = document.getElementById('historyDestinationFilter').value;
+            const busType = document.getElementById('historyBusTypeFilter').value;
+
+            let filtered = currentHistoricalData;
+
+            // 修复筛选逻辑
+            if (dateFrom) {
+                filtered = filtered.filter(item => {
+                    if (!item.date) return false;
+                    return item.date >= dateFrom;
+                });
+            }
+            if (dateTo) {
+                filtered = filtered.filter(item => {
+                    if (!item.date) return false;
+                    return item.date <= dateTo;
+                });
+            }
+            if (origin) {
+                filtered = filtered.filter(item => {
+                    if (!item.origin) return false;
+                    return item.origin === origin;
+                });
+            }
+            if (destination) {
+                filtered = filtered.filter(item => {
+                    if (!item.destination) return false;
+                    return item.destination === destination;
+                });
+            }
+            if (busType) {
+                filtered = filtered.filter(item => {
+                    if (!item.bus_type) return false;
+                    return item.bus_type === busType;
+                });
+            }
+
+            displayHistoricalData(filtered);
+        }
+
+        // 重置历史数据筛选
+        function resetHistoryFilter() {
+            // 清空筛选条件
+            document.getElementById('historyDateFrom').value = '';
+            document.getElementById('historyDateTo').value = '';
+            document.getElementById('historyOriginFilter').value = '';
+            document.getElementById('historyDestinationFilter').value = '';
+            document.getElementById('historyBusTypeFilter').value = '';
+
+            // 重新加载所有历史数据
+            viewHistoricalData();
+        }
+
+        // 显示历史数据
+        function displayHistoricalData(data) {
+            const tableBody = document.getElementById('historicalTable');
+            tableBody.innerHTML = '';
+
+            if (data.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px;">暂无历史数据</td></tr>';
+                return;
+            }
+
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.date}</td>
+                    <td>${item.time}</td>
+                    <td>${item.origin} → ${item.destination}</td>
+                    <td>${item.bus_type}</td>
+                    <td style="text-align: center;">${item.booked_count}</td>
+                    <td style="text-align: center;">${item.total_seats}</td>
+                    <td style="text-align: center;">
+                        <span style="color: ${parseFloat(item.occupancy_rate) > 80 ? '#dc3545' :
+                                        parseFloat(item.occupancy_rate) > 60 ? '#ffc107' : '#28a745'};
+                              font-weight: bold;">
+                            ${item.occupancy_rate}
+                        </span>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
